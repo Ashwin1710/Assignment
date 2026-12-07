@@ -7,6 +7,10 @@ export abstract class BasePage {
     await this.page.goto(path);
   }
 
+  async reload(): Promise<void> {
+    await this.page.reload();
+  }
+
   url(): string {
     return this.page.url();
   }

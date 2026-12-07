@@ -1,39 +1,37 @@
-import { Locator, Page } from '@playwright/test';
-import { BasePage } from './BasePage';
+import { expect, Locator, Page } from '@playwright/test';
 
-/** Header shown on every page: search box, account and login/logout links. */
-export class HeaderComponent extends BasePage {
-  private readonly searchBox: Locator;
-  private readonly searchButton: Locator;
-  readonly accountLink: Locator;
+export class HeaderComponent {
+  readonly title: Locator;
+  readonly cartLink: Locator;
+  readonly cartBadge: Locator;
+  readonly menuButton: Locator;
   readonly logoutLink: Locator;
-  readonly loginLink: Locator;
-  readonly wishlistLink: Locator;
-  readonly wishlistQuantity: Locator;
 
-  constructor(page: Page) {
-    super(page);
-    this.searchBox = page.locator('#small-searchterms');
-    this.searchButton = page.locator('input.search-box-button');
-    this.accountLink = page.locator('div.header-links a.account');
-    this.logoutLink = page.locator('div.header-links a.ico-logout');
-    this.loginLink = page.locator('div.header-links a.ico-login');
-    this.wishlistLink = page.locator('div.header-links a.ico-wishlist');
-    this.wishlistQuantity = page.locator('div.header-links a.ico-wishlist span.wishlist-qty');
+  constructor(private readonly page: Page) {
+    this.title = page.locator('[data-test="title"]');
+    this.cartLink = page.locator('[data-test="shopping-cart-link"]');
+    this.cartBadge = page.locator('[data-test="shopping-cart-badge"]');
+    this.menuButton = page.getByRole('button', { name: 'Open Menu' });
+    this.logoutLink = page.locator('[data-test="logout-sidebar-link"]');
   }
 
-  async search(keyword: string): Promise<void> {
-    await this.searchBox.fill(keyword);
-    await this.searchButton.click();
+  async openCart(): Promise<void> {
+    await this.cartLink.click();
+    await expect(this.page).toHaveURL(/\/cart\.html$/);
   }
 
-  async getWishlistCount(): Promise<number> {
-    const text = (await this.wishlistQuantity.innerText()).trim();
-    const match = text.match(/\((\d+)\)/);
-    return match ? parseInt(match[1], 10) : 0;
+  async expectCartCount(expectedCount: number): Promise<void> {
+    if (expectedCount === 0) {
+      await expect(this.cartBadge).toHaveCount(0);
+      return;
+    }
+    await expect(this.cartBadge).toHaveText(String(expectedCount));
   }
 
   async logout(): Promise<void> {
+    await this.menuButton.click();
+    await expect(this.logoutLink).toBeVisible();
     await this.logoutLink.click();
+    await expect(this.page).toHaveURL(/saucedemo\.com\/?$/);
   }
 }

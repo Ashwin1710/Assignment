@@ -1,71 +1,63 @@
-import { Locator, Page } from '@playwright/test';
+import { expect, Locator, Page } from '@playwright/test';
 import { BasePage } from './BasePage';
-import { CartLine } from '../models/cartLine';
 import { parseToCents } from '../utils/priceUtils';
-import { exactTextRegex } from '../utils/stringUtils';
+
+export interface CartItem {
+  name: string;
+  priceCents: number;
+  quantity: number;
+}
 
 export class CartPage extends BasePage {
-  private readonly rows: Locator;
-  private readonly updateCartButton: Locator;
-  private readonly couponInput: Locator;
-  private readonly applyCouponButton: Locator;
-  private readonly subTotalValue: Locator;
-  readonly couponMessage: Locator;
+  readonly cartList: Locator;
+  readonly cartItems: Locator;
+  readonly checkoutButton: Locator;
+  readonly continueShoppingButton: Locator;
 
   constructor(page: Page) {
     super(page);
-    this.rows = page.locator('table.cart tr.cart-item-row');
-    this.updateCartButton = page.locator('input[name="updatecart"]');
-    this.couponInput = page.locator('input.discount-coupon-code');
-    this.applyCouponButton = page.locator('input[name="applydiscountcouponcode"]');
-    this.subTotalValue = page
-      .locator('table.cart-total tr')
-      .filter({ hasText: 'Sub-Total' })
-      .locator('td.cart-total-right');
-    this.couponMessage = page.locator('div.coupon-box div.message, div.coupon-box div.message-failure');
+    this.cartList = page.locator('[data-test="cart-list"]');
+    this.cartItems = page.locator('.cart_item');
+    this.checkoutButton = page.locator('[data-test="checkout"]');
+    this.continueShoppingButton = page.locator('[data-test="continue-shopping"]');
   }
 
   async open(): Promise<void> {
-    await this.goto('/cart');
+    await this.goto('/cart.html');
+    await expect(this.cartList).toBeVisible();
   }
 
-  async getLines(expectedCount?: number): Promise<CartLine[]> {
-    if (expectedCount !== undefined) {
-      const { expect } = await import('@playwright/test');
-      await expect(this.rows).toHaveCount(expectedCount);
-    } else {
-      await this.rows.first().waitFor();
-    }
-    const count = await this.rows.count();
-    const lines: CartLine[] = [];
+  itemRow(productName: string): Locator {
+    return this.cartItems.filter({
+      has: this.page.locator('[data-test="inventory-item-name"]', { hasText: productName }),
+    });
+  }
+
+  async removeItem(productName: string): Promise<void> {
+    const row = this.itemRow(productName);
+    await row.getByRole('button', { name: 'Remove' }).click();
+    await expect(row).toHaveCount(0);
+  }
+
+  async getItems(): Promise<CartItem[]> {
+    const count = await this.cartItems.count();
+    const items: CartItem[] = [];
     for (let i = 0; i < count; i++) {
-      const row = this.rows.nth(i);
-      lines.push({
-        name: (await row.locator('a.product-name, td.product a').innerText()).trim(),
-        unitPriceCents: parseToCents(await row.locator('span.product-unit-price').innerText()),
-        quantity: Number(await row.locator('input.qty-input').inputValue()),
-        lineTotalCents: parseToCents(await row.locator('span.product-subtotal').innerText()),
+      const row = this.cartItems.nth(i);
+      const name = await row.locator('[data-test="inventory-item-name"]').innerText();
+      const priceText = await row.locator('[data-test="inventory-item-price"]').innerText();
+      const qtyText = await row.locator('[data-test="item-quantity"]').innerText();
+      items.push({
+        name,
+        priceCents: parseToCents(priceText),
+        quantity: Number(qtyText),
       });
     }
-    return lines;
+    return items;
   }
 
-  async updateQuantity(productName: string, quantity: number): Promise<void> {
-    const row = this.rows.filter({
-      has: this.page.locator('a.product-name, td.product a').filter({ hasText: exactTextRegex(productName) }),
-    });
-    await row.locator('input.qty-input').fill(String(quantity));
-    await this.updateCartButton.click();
-    const { expect } = await import('@playwright/test');
-    await expect(row.locator('input.qty-input')).toHaveValue(String(quantity));
-  }
-
-  async getSubTotalCents(): Promise<number> {
-    return parseToCents(await this.subTotalValue.innerText());
-  }
-
-  async applyCoupon(code: string): Promise<void> {
-    await this.couponInput.fill(code);
-    await this.applyCouponButton.click();
+  async proceedToCheckout(): Promise<void> {
+    await this.checkoutButton.click();
+    await expect(this.page).toHaveURL(/\/checkout-step-one\.html$/);
   }
 }

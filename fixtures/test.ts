@@ -1,27 +1,34 @@
 import { test as base } from '@playwright/test';
 import { CartPage } from '../pages/CartPage';
+import { CheckoutPage } from '../pages/CheckoutPage';
 import { HeaderComponent } from '../pages/HeaderComponent';
-import { ProductPage } from '../pages/ProductPage';
-import { RegisterPage } from '../pages/RegisterPage';
-import { SearchResultsPage } from '../pages/SearchResultsPage';
-import { WishlistPage } from '../pages/WishlistPage';
+import { InventoryPage } from '../pages/InventoryPage';
+import { LoginPage } from '../pages/LoginPage';
 
-interface PageObjects {
+interface PageFixtures {
+  loginPage: LoginPage;
   header: HeaderComponent;
-  registerPage: RegisterPage;
-  searchResultsPage: SearchResultsPage;
-  productPage: ProductPage;
-  wishlistPage: WishlistPage;
+  inventoryPage: InventoryPage;
   cartPage: CartPage;
+  checkoutPage: CheckoutPage;
 }
 
-export const test = base.extend<PageObjects>({
-  header: async ({ page }, use) => use(new HeaderComponent(page)),
-  registerPage: async ({ page }, use) => use(new RegisterPage(page)),
-  searchResultsPage: async ({ page }, use) => use(new SearchResultsPage(page)),
-  productPage: async ({ page }, use) => use(new ProductPage(page)),
-  wishlistPage: async ({ page }, use) => use(new WishlistPage(page)),
-  cartPage: async ({ page }, use) => use(new CartPage(page)),
+export const test = base.extend<PageFixtures>({
+  loginPage: async ({ page }, use) => {
+    await use(new LoginPage(page));
+  },
+  header: async ({ page }, use) => {
+    await use(new HeaderComponent(page));
+  },
+  inventoryPage: async ({ page }, use) => {
+    await use(new InventoryPage(page));
+  },
+  cartPage: async ({ page }, use) => {
+    await use(new CartPage(page));
+  },
+  checkoutPage: async ({ page }, use) => {
+    await use(new CheckoutPage(page));
+  },
 });
 
 export { expect } from '@playwright/test';

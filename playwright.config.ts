@@ -1,20 +1,20 @@
 import { defineConfig, devices } from '@playwright/test';
-import { testConfig } from './config/testConfig';
+import { AUTH_STATE_PATH, testConfig } from './config/testConfig';
 
 export default defineConfig({
   testDir: './tests',
-  timeout: 90_000,
+  timeout: 45_000,
   expect: { timeout: 10_000 },
-  fullyParallel: false,
+  fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  globalTeardown: require.resolve('./utils/allureTeardown'),
+  workers: process.env.CI ? 2 : undefined,
   reporter: [
     ['list'],
-    ['allure-playwright', { resultsDirectory: 'allure-results', detail: true, suiteTitle: false }],
+    ['html', { open: 'never', outputFolder: 'playwright-report' }],
   ],
   use: {
-    baseURL: testConfig.baseUrl,
+    baseURL: testConfig.uiBaseUrl,
     headless: testConfig.headless,
     actionTimeout: 15_000,
     navigationTimeout: 30_000,
@@ -22,5 +22,48 @@ export default defineConfig({
     video: 'retain-on-failure',
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'setup',
+      testDir: './tests/setup',
+      testMatch: /.*\.setup\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'ui',
+      testDir: './tests/ui',
+      testIgnore: /login\.spec\.ts/,
+      dependencies: ['setup'],
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: AUTH_STATE_PATH,
+      },
+    },
+    {
+      name: 'ui-auth',
+      testDir: './tests/ui',
+      testMatch: /login\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'exploratory',
+      testDir: './tests/exploratory',
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'legacy',
+      testDir: './tests/legacy',
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'api',
+      testDir: './tests/api',
+      use: {
+        baseURL: testConfig.apiBaseUrl,
+        extraHTTPHeaders: {
+          Accept: 'application/json',
+        },
+      },
+    },
+  ],
 });

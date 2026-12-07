@@ -1,14 +1,20 @@
+import path from 'path';
+
+export const AUTH_STATE_PATH = path.resolve(process.cwd(), '.auth', 'standard-user.json');
+
 export const testConfig = {
-  baseUrl: process.env.BASE_URL ?? 'https://demowebshop.tricentis.com',
-  headless: process.env.HEADED !== 'true',
-  searchKeyword: process.env.SEARCH_KEYWORD ?? 'Book',
-  booksToSelect: ['Health Book', 'Fiction EX'],
-  booksToAdd: 2,
-  updatedQuantity: 2,
-  gender: (process.env.TEST_GENDER as 'M' | 'F') ?? 'M',
-  firstName: process.env.TEST_FIRST_NAME ?? 'Test',
-  lastName: process.env.TEST_LAST_NAME ?? 'User',
-  password: process.env.TEST_PASSWORD ?? 'Test@12345',
-  invalidCoupon: 'INVALID-COUPON-123',
-  expectedCouponError: 'coupon code you entered',
+  uiBaseUrl: process.env.UI_BASE_URL ?? 'https://www.saucedemo.com',
+  apiBaseUrl: process.env.API_BASE_URL ?? 'https://restful-booker.herokuapp.com',
+  headless: process.argv.includes('--headed') ? false : process.env.HEADED !== 'true',
+  credentials: {
+    standardUser: process.env.SAUCE_STANDARD_USER ?? 'standard_user',
+    lockedOutUser: process.env.SAUCE_LOCKED_OUT_USER ?? 'locked_out_user',
+    problemUser: process.env.SAUCE_PROBLEM_USER ?? 'problem_user',
+    performanceGlitchUser: process.env.SAUCE_PERF_USER ?? 'performance_glitch_user',
+    password: process.env.SAUCE_PASSWORD ?? 'secret_sauce',
+  },
+  apiCredentials: {
+    username: process.env.BOOKER_USERNAME ?? 'admin',
+    password: process.env.BOOKER_PASSWORD ?? 'password123',
+  },
 };

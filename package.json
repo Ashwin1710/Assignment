@@ -1,22 +1,27 @@
 {
-  "name": "dyad-wishlist-playwright",
+  "name": "script-assist",
   "version": "1.0.0",
-  "description": "Dyad QA Automation - Scenario 5: Wishlist to Cart Validation (Playwright + TypeScript + Allure)",
+  "description": "QA Automation Take-Home Assignment: Playwright + TypeScript framework for SauceDemo UI and Restful-Booker API",
   "private": true,
   "scripts": {
-    "pretest": "node scripts/cleanAllure.js",
     "test": "playwright test",
+    "test:ui": "playwright test --project=ui --project=ui-auth",
+    "test:api": "playwright test --project=api",
+    "test:legacy": "playwright test tests/legacy --repeat-each=10 --workers=4",
+    "test:exploratory": "playwright test --project=exploratory",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test --grep @regression",
     "test:headed": "playwright test --headed",
-    "allure:generate": "node scripts/generateAndOpenReport.js --generate-only",
-    "allure:open": "node scripts/generateAndOpenReport.js --open-only",
-    "report": "node scripts/generateAndOpenReport.js",
-    "clean:allure": "node scripts/cleanAllure.js --all"
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "report": "playwright show-report"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.48.0",
     "@types/node": "^22.7.0",
-    "allure-commandline": "^2.30.0",
-    "allure-playwright": "^3.0.0",
-    "typescript": "^5.6.0"
+    "eslint": "^10.16.0",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.74.0"
   }
 }

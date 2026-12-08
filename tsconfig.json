@@ -10,5 +10,5 @@
     "forceConsistentCasingInFileNames": true,
     "noEmit": true
   },
-  "include": ["config", "fixtures", "pages", "api", "utils", "tests", "playwright.config.ts"]
+  "include": ["config", "fixtures", "pages", "api", "utils", "reporters", "tests", "playwright.config.ts"]
 }
